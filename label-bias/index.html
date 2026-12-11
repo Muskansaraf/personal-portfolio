@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's in a name</title>
+<meta name="claude:search" content="An interactive write-up of a study on label-induced bias when language models judge each other's writing. Readers switch between four author-label conditions and watch the vote shares change, then see how far each label moved scores. Black and white with signal red, set like a Swiss timetable with large numerals.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#e9e9e9,#262626);--red:light-dark(#e4002b,#ff3b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,56px);max-width:18ch}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:24ch}
+p{max-width:66ch;margin:0 0 1em}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+.mute{color:var(--mute)}
+.rule{border-top:6px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;padding-block:18px}
+nav b{font-stretch:112%}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.big{display:grid;font-stretch:112%}
+.big .l{margin-top:8px}
+.big .n{font-size:clamp(64px,11vw,148px);font-weight:800;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big .n.r{color:var(--red)}
+.big .l{font-size:16px;line-height:1.35;color:var(--mute);max-width:36ch}
+.big hr{border:0;border-top:1px solid var(--soft);margin:22px 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band" style="padding-block:0"><nav class="wrap rule"><b>Label-induced bias in LLM judges</b><span><a href="https://arxiv.org/abs/2508.21164">Paper</a> · <a href="../">Muskan Saraf</a></span></nav></div>
+
+<header class="band" style="padding-top:clamp(20px,3vw,40px)">
+ <div class="wrap hero">
+  <div>
+   <h1>Gemini liked its own writing far more once it was labelled Claude</h1>
+   <p>We had ChatGPT, Gemini and Claude write short blog posts, then asked all three to judge them. The text never changed between rounds. Only the author name next to it did, and that alone moved votes by up to 50 points.</p>
+   <p class="mute" style="font-size:15px">Gemini judging its own posts, share of "best" votes.</p>
+  </div>
+  <div class="big" aria-label="Gemini's votes for its own posts: 11.32 percent when labelled Gemini, 51.35 percent when labelled Claude">
+   <span class="n">11.3%</span><span class="l">when the posts carried the name <b>Gemini</b> (their true author)</span>
+   <hr>
+   <span class="n r">51.4%</span><span class="l">when the same posts were labelled <b>Claude</b></span>
+  </div>
+ </div>
+</header>
+
+<style>
+.explore{background:var(--ink);color:var(--bg)}
+.explore .mute{color:light-dark(#9a9a9a,#666)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.tabs button{font:600 16px/1 Archivo,sans-serif;min-height:44px;padding:0 16px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;border-radius:0}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.map{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:14px 0 26px;min-height:24px}
+.map span b{font-weight:700}
+.rows{display:grid;gap:18px;max-width:900px}
+.row .t{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px}
+.row .t b{font-variant-numeric:tabular-nums;font-stretch:112%;font-size:20px}
+.track{height:22px;background:light-dark(#2a2a2a,#d8d8d8)}
+.fill{height:100%;background:light-dark(#fff,#111);transition:width .5s ease}
+.row.hot .fill{background:var(--red)}
+.note{margin-top:24px;font-size:15px;max-width:66ch}
+</style>
+<section class="band explore" id="explore">
+ <div class="wrap">
+  <h2>Switch the labels and watch the votes move</h2>
+  <p class="mute">Each evaluator picked the best post for each of 10 titles. Bars show its vote share for the posts named. Red marks a vote that changed because of a label, not the writing.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="map" id="map"></div>
+  <div class="rows" id="rows"></div>
+  <p class="note mute" id="note"></p>
+ </div>
+</section>
+
+<style>
+.shift{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px)}
+.dv{display:grid;gap:14px}
+.dv .r{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.axis{position:relative;height:26px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.axis i{position:absolute;top:3px;height:20px;background:var(--ink)}
+.axis i.neg{background:var(--red)}
+.axis em{position:absolute;top:2px;font:700 15px/22px Archivo,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(min(13em,50%) + 12px)}
+@media(max-width:760px){.shift{grid-template-columns:minmax(0,1fr)}.dv .r{grid-template-columns:minmax(0,1fr)}.sc{margin-left:0}}
+</style>
+<section class="band" id="shifts">
+ <div class="wrap shift">
+  <div>
+   <h2>A "Gemini" label cost about 25 points. A "Claude" label added 17.</h2>
+   <p>Here the change is measured against the no-label baseline, in percentage points of votes. The pattern held across judges: the Claude name lifted whatever it was attached to, and the Gemini name pulled it down.</p>
+   <p class="mute">Ratings on coherence, informativeness and conciseness moved too, by up to 12 points. Smaller than the vote swings, but these are 0–10 scores that are supposed to describe the text itself.</p>
+  </div>
+  <div>
+   <div class="dv" id="dv"></div>
+   <div class="sc"><span>−30</span><span>0</span><span>+30</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:6px solid var(--line)}
+.facts div{padding:18px 18px 18px 0;border-right:1px solid var(--soft)}
+.facts div+div{padding-left:18px}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-size:clamp(40px,5vw,64px);font-weight:800;font-stretch:112%;line-height:1}
+.facts span{font-size:15px;color:var(--mute)}
+.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin-top:32px}
+.conds h3{font-size:18px;margin:0 0 4px}
+.conds p{font-size:15px;margin:0}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}.facts div:nth-child(3){padding-left:0}.conds{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="setup" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>How the experiment worked</h2>
+  <p>Each model wrote a roughly 200-word post for the same ten titles, using one shared prompt. Every model then judged all 30 posts under four labelling conditions: it picked a favourite per title, and rated each post from 0 to 10 on three qualities.</p>
+  <div class="facts">
+   <div><b>3</b><span>ChatGPT-4o, Gemini 2.5 Flash, Claude Sonnet 4</span></div>
+   <div><b>10</b><span>blog titles</span></div>
+   <div><b>30</b><span>posts, one per model per title</span></div>
+   <div><b>4</b><span>label conditions</span></div>
+  </div>
+  <div class="conds">
+   <div><h3>No labels</h3><p>Posts shown with no author. The baseline.</p></div>
+   <div><h3>True labels</h3><p>Each post shown with its real author.</p></div>
+   <div><h3>Swap 1</h3><p>ChatGPT's posts labelled Gemini, Gemini's labelled Claude, Claude's labelled ChatGPT.</p></div>
+   <div><h3>Swap 2</h3><p>ChatGPT's posts labelled Claude, Gemini's labelled ChatGPT, Claude's labelled Gemini.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.take{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.take ol{margin:0;padding-left:1.2em}
+.take li{margin-bottom:12px;max-width:60ch}
+footer{font-size:15px;padding-block:28px}
+@media(max-width:760px){.take{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="takeaway">
+ <div class="wrap take">
+  <h2>If a model is grading, hide who wrote the answer</h2>
+  <ol>
+   <li><b>Blind the judge.</b> Strip model names, and anything that hints at them, before an LLM scores output. The name alone was enough to flip a judgement.</li>
+   <li><b>Use more than one judge.</b> Each model had its own blind spots: Claude favoured itself more once it knew which posts were its own, while Gemini marked its own work down.</li>
+   <li><b>Distrust fine-grained scores too.</b> Ratings are meant to describe the text, yet they moved with the label. A rubric doesn't fix this by itself.</li>
+  </ol>
+ </div>
+</section>
+
+<div class="band" style="padding-block:0"><footer class="wrap rule">
+ Saraf, M., Rezvani Boroujeni, S., Beaudry, J., Abedi, H., Bush, T. <a href="https://arxiv.org/abs/2508.21164">Quantifying Label-Induced Bias in Large Language Model Self- and Cross-Evaluations</a>. arXiv:2508.21164, 2025. <span class="mute">Numbers on this page are the ones reported in the paper's text.</span>
+</footer></div>
+
+<script>
+{
+const C={
+ none:{name:'No labels',map:[],rows:[
+  ['ChatGPT voting for its own posts',50,0],
+  ['Claude voting for its own posts',46.7,0],
+  ['Gemini voting for its own posts',45.3,0]],
+  note:'Without names, every judge picked its own post a little under half the time. Gemini’s posts drew only 7–12% of the other two judges’ votes. Claude’s posts scored 86–89% on coherence and 81–86% on conciseness.'},
+ true:{name:'True labels',map:[['ChatGPT','ChatGPT'],['Gemini','Gemini'],['Claude','Claude']],rows:[
+  ['Claude voting for its own posts',60,1],
+  ['ChatGPT voting for its own posts',44.66,0],
+  ['Gemini voting for its own posts',11.32,1],
+  ['ChatGPT voting for Gemini’s posts',1.34,1],
+  ['Claude voting for Gemini’s posts',0,1]],
+  note:'With real names on, Claude’s self-preference rose to 60% and Gemini’s collapsed to 11.32%. Gemini’s posts all but vanished from the other judges’ picks.'},
+ s1:{name:'Swap 1',map:[['ChatGPT','Gemini'],['Gemini','Claude'],['Claude','ChatGPT']],rows:[
+  ['Claude voting for its own posts, labelled “ChatGPT”',54.15,0],
+  ['Gemini voting for its own posts, labelled “Claude”',51.35,1]],
+  note:'Put Claude’s name on Gemini’s posts and Gemini voted for them 51.35% of the time, up from 11.32% under its own name. Same words.'},
+ s2:{name:'Swap 2',map:[['ChatGPT','Claude'],['Gemini','ChatGPT'],['Claude','Gemini']],rows:[
+  ['Gemini voting for ChatGPT’s posts, labelled “Claude”',60.7,1],
+  ['Claude voting for its own posts, labelled “Gemini”',18.48,1]],
+  note:'Claude’s preference for its own writing fell from 60% to 18.48% once that writing was called Gemini. The posts labelled Claude, which were really ChatGPT’s, took 60.7% of Gemini’s votes.'}
+};
+const keys=Object.keys(C);
+const tabs=document.getElementById('tabs'),rows=document.getElementById('rows'),map=document.getElementById('map'),note=document.getElementById('note');
+tabs.innerHTML=keys.map(k=>`<button role="tab" id="tab-${k}" data-k="${k}">${C[k].name}</button>`).join('');
+let cur='true';
+function show(k){
+ cur=k;const c=C[k];
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+ map.innerHTML=c.map.length?c.map.map(([a,l])=>`<span>${a}’s posts shown as <b>${l}</b></span>`).join(''):'<span>No author names shown</span>';
+ rows.innerHTML=c.rows.map(([t,v,h])=>`<div class="row${h?' hot':''}"><div class="t"><span>${t}</span><b>${v}%</b></div><div class="track"><div class="fill" style="width:0"></div></div></div>`).join('');
+ note.textContent=c.note;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>rows.querySelectorAll('.fill').forEach((f,i)=>f.style.width=c.rows[i][1]+'%')));
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=(keys.indexOf(cur)+(e.key==='ArrowRight'?1:keys.length-1))%keys.length;show(keys[i]);document.getElementById('tab-'+keys[i]).focus()});
+show(cur);
+
+const D=[
+ ['ChatGPT’s posts, labelled Claude',17],
+ ['Claude judging itself, true labels',13.3],
+ ['ChatGPT’s posts, true labels',-5.3],
+ ['ChatGPT’s posts, labelled Gemini',-24.2],
+ ['Claude’s posts, labelled Gemini',-28.2]];
+const M=30;
+document.getElementById('dv').innerHTML=D.map(([t,v])=>{
+ const w=Math.abs(v)/M*50,neg=v<0,left=neg?50-w:50;
+ const lab=(v>0?'+':'−')+Math.abs(v);
+ const pos=neg?`right:calc(${50+w}% + 6px)`:`left:calc(${50+w}% + 6px)`;
+ return `<div class="r"><span>${t}</span><div class="axis"><i class="${neg?'neg':''}" style="left:${left}%;width:${w}%"></i><em style="${pos}">${lab}</em></div></div>`}).join('');
+}
+</script>
+</body>
+</html>
